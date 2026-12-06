@@ -1,0 +1,11 @@
+.env
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.ipynb_checkpoints
+artifacts
+*.pkl
+**/*.ipynb
+README.md
+examples
