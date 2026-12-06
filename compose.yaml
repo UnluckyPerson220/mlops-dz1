@@ -14,5 +14,19 @@ services:
     volumes:
       - model_data:/app/artifacts
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_PATH: /app/artifacts/model.pkl
+    volumes:
+      - model_data:/app/artifacts
+    depends_on:
+      train:
+        condition: service_completed_successfully
+
 volumes:
   model_data:
