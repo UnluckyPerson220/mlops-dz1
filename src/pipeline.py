@@ -17,7 +17,13 @@ def exp_price(values):
     return np.maximum(np.expm1(values), 0.0)
 
 
-def build_pipeline():
+def build_pipeline(
+    learning_rate=0.08,
+    max_iter=300,
+    max_depth=8,
+    min_samples_leaf=20,
+    l2_regularization=0.1,
+):
     numeric = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="median")),
@@ -37,11 +43,11 @@ def build_pipeline():
         ]
     )
     regressor = HistGradientBoostingRegressor(
-        learning_rate=0.08,
-        max_iter=300,
-        max_depth=8,
-        min_samples_leaf=20,
-        l2_regularization=0.1,
+        learning_rate=learning_rate,
+        max_iter=max_iter,
+        max_depth=max_depth,
+        min_samples_leaf=min_samples_leaf,
+        l2_regularization=l2_regularization,
         early_stopping=False,
         random_state=42,
     )
