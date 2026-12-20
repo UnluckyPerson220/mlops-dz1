@@ -1,6 +1,6 @@
 # Прогноз цены объявления
 
-Это ДЗ1. Я предсказываю цену объявления (`price`) по району, типу жилья и числу гостей.
+Это ДЗ1 и ДЗ2. Я предсказываю цену объявления (`price`) по району, типу жилья и числу гостей.
 
 Данные читаю из Yandex Object Storage через boto3. Файл `prepared/listings.csv`. Руками его не скачиваю. Файл `prepared/train.csv` не использую.
 
@@ -33,14 +33,19 @@ RMSE большой, потому что есть очень дорогие об
 
 - `01_training.ipynb`: чтение из S3, деление, обучение, метрики
 - `02_pipeline.ipynb`: Pipeline, сохранение и загрузка `model.pkl`
+- `03_mlflow.ipynb`: два запуска MLflow и сравнение метрик
 - `train.py`: то же обучение для Docker
 - `api.py`: FastAPI, `POST /predict`, без обучения
+- `app.py`: Streamlit для CSV с предсказаниями
 - `src/`: чтение, деление и сборка Pipeline
+- `tests/`: pytest без S3 и без Docker
+- `.github/workflows/tests.yml`: запуск pytest в GitHub Actions
 - `Dockerfile.train`, `Dockerfile.api`, `compose.yaml`
 - `examples/request.json`: пример запроса
+- `examples/base_predictions.csv` и `examples/new_predictions.csv`: готовые прогнозы для Streamlit
 - `.env.example`: имена переменных, без секретов
 
-Локально модель пишется в `artifacts/model.pkl`. В Docker она попадает в volume `model_data`. В git этот файл не нужен.
+Локально модель пишется в `artifacts/model.pkl`. В Docker она попадает в volume `model_data`. В git этот файл не нужен. Папка `mlruns/` тоже не нужна в git.
 
 ## Настройка S3
 
@@ -66,7 +71,7 @@ python -m pip install -r requirements.txt
 python train.py
 ```
 
-Сначала `01_training.ipynb`, потом `02_pipeline.ipynb`. Ячейки идут сверху вниз. Между ними ничего качать не нужно.
+Сначала `01_training.ipynb`, потом `02_pipeline.ipynb`, потом `03_mlflow.ipynb`. Ячейки идут сверху вниз. Между ними ничего качать не нужно.
 
 API без Docker, после `python train.py`:
 
@@ -104,3 +109,25 @@ curl.exe -X POST http://localhost:8000/predict -H "Content-Type: application/jso
 ```powershell
 docker compose down
 ```
+
+## MLflow
+
+Ноутбук `03_mlflow.ipynb` пишет эксперименты локально в `mlruns/`. Отдельный сервер не нужен. Я делаю два запуска с разными параметрами модели. В каждом запуске логирую параметры, метрики на test и сам Pipeline. Потом сравниваю запуски через `mlflow.search_runs()`.
+
+## Тесты
+
+Тесты лежат в `tests/`. Они не ходят в S3, не поднимают Docker и не учат полную модель.
+
+```powershell
+python -m pytest
+```
+
+GitHub Actions ставит зависимости и запускает ту же команду. Секреты S3 для workflow не нужны.
+
+## Streamlit
+
+```powershell
+streamlit run app.py
+```
+
+Приложение открывается на http://localhost:8501. Можно взять готовые файлы `examples/base_predictions.csv` и `examples/new_predictions.csv`. Можно загрузить свои CSV. В файле должна быть колонка `predicted_price`. На экране видно число объектов, статистики, гистограммы и сравнение двух выборок.
