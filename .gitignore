@@ -10,3 +10,5 @@ artifacts/
 .mypy_cache/
 data/
 secretkeys.py
+mlruns/
+.streamlit/
